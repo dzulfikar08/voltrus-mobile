@@ -1,0 +1,86 @@
+{
+  "expo": {
+    "name": "Voltrus",
+    "slug": "voltrus",
+    "version": "0.1.1",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "voltrus",
+    "userInterfaceStyle": "automatic",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "ios": {
+      "bundleIdentifier": "id.voltrus.erp",
+      "buildNumber": "4",
+      "appleTeamId": "F6Q6UFUK69",
+      "supportsTablet": false,
+      "config": {
+        "usesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "id.voltrus.erp",
+      "versionCode": 4,
+      "allowBackup": false,
+      "adaptiveIcon": {
+        "backgroundColor": "#000000",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ],
+      "googleServicesFile": "./google-services.json"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-localization",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#00A34F",
+          "defaultChannel": "approvals"
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 120,
+          "backgroundColor": "#F7F7F4",
+          "dark": {
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#080808"
+          }
+        }
+      ],
+      "expo-status-bar",
+      "expo-font",
+      "./plugins/withOptionalFeatures"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "companyDomain": "app.erp.voltrus.id",
+      "eas": {
+        "projectId": "a23ac35a-90c2-49f9-b386-51e21b12adbf"
+      }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "owner": "dzulfikar08",
+    "updates": {
+      "url": "https://u.expo.dev/a23ac35a-90c2-49f9-b386-51e21b12adbf"
+    }
+  }
+}

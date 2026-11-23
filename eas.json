@@ -1,0 +1,46 @@
+{
+  "cli": {
+    "appVersionSource": "local"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "channel": "development"
+    },
+    "preview": {
+      "distribution": "internal",
+      "channel": "preview",
+      "android": {
+        "buildType": "apk"
+      }
+    },
+    "production": {
+      "channel": "production",
+      "ios": {
+        "credentialsSource": "local"
+      },
+      "android": {
+        "buildType": "app-bundle",
+        "credentialsSource": "local"
+      },
+      "bun": "1.4.4"
+    }
+  },
+  "submit": {
+    "production": {
+      "android": {
+        "serviceAccountKeyPath": "./secrets/play-service-account.json",
+        "track": "internal",
+        "releaseStatus": "draft"
+      },
+      "ios": {
+        "appleTeamId": "F6Q6UFUK69",
+        "ascApiKeyPath": "./secrets/asc-api-key.p8",
+        "ascApiKeyIssuerId": "9e34111d-e39f-4122-9000-6eb4628fe9b9",
+        "ascApiKeyId": "BUU2CPKLGM",
+        "ascAppId": "6837943586"
+      }
+    }
+  }
+}

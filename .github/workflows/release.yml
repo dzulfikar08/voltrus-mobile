@@ -1,0 +1,91 @@
+# Store builds. Bump `version` (for native changes), `ios.buildNumber` and `android.versionCode` in
+# app.json, then either push a tag (builds both platforms and uploads them):
+#   git tag -a vX.Y.Z -m "Voltrus ERP X.Y.Z" && git push origin vX.Y.Z
+# or run it by hand, optionally for one platform and without uploading:
+#   gh workflow run release.yml -f platform=ios -f submit=false
+#
+# Builds run with `eas build --local` on GitHub's runners, so they use no EAS build credits.
+# Uploading (`eas submit`) puts iOS builds in TestFlight and Android builds on the Play internal
+# track as a draft. Sending a version to App Review or to production stays a manual step.
+#
+# Secrets:
+#   EXPO_TOKEN       an Expo access token for the account that owns the EAS project
+#   SIGNING_BUNDLE   base64 of a tar.gz holding credentials.json and secrets/ (see README)
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Which platform to build
+        type: choice
+        options: [all, ios, android]
+        default: all
+      submit:
+        description: Upload the builds to TestFlight and the Play internal track
+        type: boolean
+        default: false
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+  SUBMIT: ${{ github.event_name == 'push' || inputs.submit }}
+
+jobs:
+  ios:
+    if: github.event_name == 'push' || inputs.platform != 'android'
+    runs-on: xcode-27
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile
+      - name: Signing files
+        run: echo "${{ secrets.SIGNING_BUNDLE }}" | base64 --decode | tar -xz
+      - name: Build
+        run: bunx eas-cli build --local -p ios --profile production --non-interactive --output build/voltrus-erp.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios
+          path: build/voltrus-erp.ipa
+          retention-days: 14
+      - name: Upload to TestFlight
+        if: env.SUBMIT == 'true'
+        run: bunx eas-cli submit -p ios --profile production --non-interactive --path build/voltrus-erp.ipa
+
+  android:
+    if: github.event_name == 'push' || inputs.platform != 'ios'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: bun install --frozen-lockfile
+      - name: Signing files
+        run: echo "${{ secrets.SIGNING_BUNDLE }}" | base64 --decode | tar -xz
+      - name: Build
+        run: bunx eas-cli build --local -p android --profile production --non-interactive --output build/voltrus-erp.aab
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: build/voltrus-erp.aab
+          retention-days: 14
+      - name: Upload to the Play internal track
+        if: env.SUBMIT == 'true'
+        run: bunx eas-cli submit -p android --profile production --non-interactive --path build/voltrus-erp.aab
